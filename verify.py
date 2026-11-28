@@ -8,6 +8,20 @@ import sys
 
 root = Path(__file__).resolve().parent
 subprocess.run([sys.executable, str(root / "generate_defaults.py")], check=True)
+if len(sys.argv) < 2 or sys.argv[1] != "tests":
+    sdk = root / "deps/hl2sdk-cs2"
+    protoc = sdk / "devtools/bin" / ("protoc.exe" if os.name == "nt" else "linux/protoc")
+    subprocess.run(
+        [
+            str(protoc),
+            "--proto_path=" + str(sdk / "common"),
+            "--proto_path=" + str(sdk / "thirdparty/protobuf-3.21.8/src"),
+            "--cpp_out=" + str(sdk / "common"),
+        ]
+        + [str(sdk / "common" / name) for name in ("network_connection.proto", "networkbasetypes.proto", "valveextensions.proto")],
+        check=True,
+    )
+
 zig = root / "tools/zig-windows-x86_64-0.13.0/zig.exe"
 env = dict(
     os.environ, ZIG_GLOBAL_CACHE_DIR=str(root / "tools/cache"), ZIG_LOCAL_CACHE_DIR=str(root / "tools/local-cache")
