@@ -98,6 +98,10 @@ namespace awh
             {
                 result.BoundsPadding = static_cast<float>( number() );
             }
+            else if ( key == "FilterTeammates" )
+            {
+                result.FilterTeammates = boolean();
+            }
             else if ( key == "SmokeOcclusion" )
             {
                 result.SmokeOcclusion = boolean();
@@ -146,6 +150,7 @@ namespace awh
         output << "// AntiWallHack configuration. Reload the plugin after editing.\n\n"
                << "Enabled                      " << settings.Enabled << '\n'
                << "Debug                        " << settings.Debug << '\n'
+               << "FilterTeammates              " << settings.FilterTeammates << '\n'
                << "SmokeOcclusion               " << settings.SmokeOcclusion << '\n'
                << "VisibleGraceTicks            " << settings.VisibleGraceTicks << '\n'
                << "BoundsPadding                " << settings.BoundsPadding << '\n'

@@ -141,6 +141,7 @@ else:
         "rules_test",
         "smoke_test",
         "targeting_test",
+        "snapshot_storage_test",
         "vis_test",
         "smoke_visibility_test",
         "m_visibility_test",
@@ -171,6 +172,7 @@ else:
     if sys.platform == "win32":
         for name in (
             "targeting_test",
+            "snapshot_storage_test",
             "vis_test",
             "rules_test",
             "smoke_visibility_test",

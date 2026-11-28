@@ -26,12 +26,11 @@ void AntiWallHack::PollUpdates()
 
     try
     {
-        updatePending = std::async( std::launch::async,
-                                    [this, path, current, cancel, gameCpu]()
-                                    {
-                                        DebugStage( SetWorkerAffinity( gameCpu ) ? "Update worker: background CPU affinity enabled" : "Update worker: CPU affinity unchanged" );
-                                        return updates::CheckAndInstall( path, current, cancel );
-                                    } );
+        updatePending = std::async( std::launch::async, [this, path, current, cancel, gameCpu]()
+        {
+            DebugStage( SetWorkerAffinity( gameCpu ) ? "Update worker: background CPU affinity enabled" : "Update worker: CPU affinity unchanged" );
+            return updates::CheckAndInstall( path, current, cancel );
+        } );
     }
     catch ( const std::exception& )
     {

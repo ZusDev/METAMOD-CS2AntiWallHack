@@ -25,8 +25,7 @@ namespace awh::smoke
 
         bool Valid() const
         {
-            return volume >= 256 && volume <= 16384 && storage <= 504 && frame <= 508 && center <= 500 && startTime <= 508 && opaque <= 65536 && density <= 65536 &&
-                   densityStride >= sizeof( float ) && densityStride <= 64 && frameBytes >= 32768 * densityStride && frameBytes <= 0x200000;
+            return volume >= 256 && volume <= 16384 && storage <= 504 && frame <= 508 && center <= 500 && startTime <= 508 && opaque <= 65536 && density <= 65536 && densityStride >= sizeof( float ) && densityStride <= 64 && frameBytes >= 32768 * densityStride && frameBytes <= 0x200000;
         }
     };
 

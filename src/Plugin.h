@@ -127,6 +127,7 @@ class AntiWallHack final : public ISmmPlugin, public IMetamodListener
     int frameTick = -1, traces = 0;
     bool faulted = false, hooked = false, convarChanged = false;
     std::string previousConvar;
+    bool targetIdsChanged = false, filterSameTeam = false;
 
     void DebugStage( const char* stage ) noexcept;
     void NotifyMissingVisibility();
@@ -139,6 +140,7 @@ class AntiWallHack final : public ISmmPlugin, public IMetamodListener
     void StopVisibilityWorker() noexcept;
     void Reset();
     void ConfigureConvar();
+    void RestoreConvars();
     void DisableSmoke( const std::string& reason );
     void RemoveEventHook();
     void SetupSmoke( void* moduleAnchor, CSchemaSystemTypeScope* scope, const Json& platform );
