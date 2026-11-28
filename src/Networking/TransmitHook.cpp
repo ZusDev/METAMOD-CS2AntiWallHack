@@ -3,6 +3,8 @@
 KHook::Return<void> AntiWallHack::OnTransmit( ISource2GameEntities*, CCheckTransmitInfo** infos, int count, CBitVec<16384>&, CBitVec<16384>&, const Entity2Networkable_t**,
                                               const uint16*, int )
 {
+    const auto debugStarted = settings.Debug ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
+
     if ( !debugTransmitSeen )
     {
         debugTransmitSeen = true;
@@ -11,6 +13,7 @@ KHook::Return<void> AntiWallHack::OnTransmit( ISource2GameEntities*, CCheckTrans
 
     if ( faulted || !settings.Enabled || !infos || count < 1 || count > 64 )
     {
+        DebugTransmit( infos, count, faulted ? "faulted" : !settings.Enabled ? "disabled" : "invalid batch", debugStarted );
         return { KHook::Action::Ignore };
     }
 
@@ -23,6 +26,7 @@ KHook::Return<void> AntiWallHack::OnTransmit( ISource2GameEntities*, CCheckTrans
         // prerequisites hold.
         if ( !server || !globals || !traceManager )
         {
+            DebugTransmit( infos, count, "waiting for engine readiness", debugStarted );
             Reset();
             return { KHook::Action::Ignore };
         }
@@ -34,7 +38,8 @@ KHook::Return<void> AntiWallHack::OnTransmit( ISource2GameEntities*, CCheckTrans
             DebugStage( "OnTransmit: readiness guard passed, GetAddonName" );
         }
 
-        const char* addon = server->GetAddonName();
+        const char* addonName = server->GetAddonName();
+        const std::string addon = addonName ? addonName : "";
 
         if ( tracing )
         {
@@ -48,18 +53,20 @@ KHook::Return<void> AntiWallHack::OnTransmit( ISource2GameEntities*, CCheckTrans
             DebugStage( "OnTransmit: GetMapName returned, resolving VIS identity" );
         }
 
-        auto identity = MapIdentity( activeMap ? activeMap : "", addon ? addon : "" );
+        const std::string map = activeMap ? activeMap : "";
+        auto identity = visibility.Ready() ? RuntimeMapIdentity( visMapName, map, addon ) : MapIdentity( map, addon );
+
+        if ( settings.Debug && ( tracing || ( !identity.empty() && visMapName != identity ) ) )
+        {
+            const auto message = "VIS identity: current=" + visMapName + ", map=" + map + ", addon=" + addon + ", resolved=" + identity;
+            DebugStage( message.c_str() );
+        }
 
         if ( identity.empty() )
         {
-            visibility = {};
-
-            if ( !visMapName.empty() )
-            {
-                visMapName.clear();
-                ++visGeneration;
-                visObserved = false;
-            }
+            DebugTransmit( infos, count, "waiting for valid map identity", debugStarted );
+            Reset();
+            return { KHook::Action::Ignore };
         }
         else if ( visMapName != identity )
         {
@@ -80,6 +87,7 @@ KHook::Return<void> AntiWallHack::OnTransmit( ISource2GameEntities*, CCheckTrans
 
         if ( !visibility.Ready() )
         {
+            DebugTransmit( infos, count, "waiting for VIS", debugStarted );
             Reset();
             return { KHook::Action::Ignore };
         }
@@ -90,6 +98,7 @@ KHook::Return<void> AntiWallHack::OnTransmit( ISource2GameEntities*, CCheckTrans
 
         if ( !globals || !entitySystem || !traceManager || ( cvar.IsValidRef() && cvar.GetBool() ) || !RoundActive() )
         {
+            DebugTransmit( infos, count, "round or filtering prerequisites inactive", debugStarted );
             Reset();
             return { KHook::Action::Ignore };
         }
@@ -147,13 +156,21 @@ KHook::Return<void> AntiWallHack::OnTransmit( ISource2GameEntities*, CCheckTrans
             {
                 if ( EntityAt( entitySystem, h ) )
                 {
-                    Withhold( info->entities->Base(), info->deletion->Base(), h.GetEntryIndex() );
+                    const bool withheld = Withhold( info->entities->Base(), info->deletion->Base(), h.GetEntryIndex() );
+
+                    if ( settings.Debug && withheld )
+                    {
+                        ++joinDiagnostics.slots[slot].withheld;
+                    }
                 }
             }
         }
+
+        DebugTransmit( infos, count, "filtered", debugStarted );
     }
     catch ( const std::exception& ex )
     {
+        DebugTransmit( infos, count, "exception", debugStarted );
         faulted = true;
         Reset();
         META_CONPRINTF( "[AntiWallHack] Filtering disabled after error: %s\n", ex.what() );

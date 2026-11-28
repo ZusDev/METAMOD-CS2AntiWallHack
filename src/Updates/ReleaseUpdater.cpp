@@ -225,9 +225,7 @@ namespace awh::updates
                 throw std::runtime_error( "Release archive is corrupt" );
             }
 
-            entries.push_back( { zip.substr( position + 46, length ), ZipRead( zip, position + 10, 2 ), ZipRead( zip, position + 16, 4 ), ZipRead( zip, position + 20, 4 ),
-                                 ZipRead( zip, position + 24, 4 ), ZipRead( zip, position + 42, 4 ) } );
-            position += 46 + length + ZipRead( zip, position + 30, 2 ) + ZipRead( zip, position + 32, 2 );
+            entries.push_back( { zip.substr( position + 46, length ), ZipRead( zip, position + 10, 2 ), ZipRead( zip, position + 16, 4 ), ZipRead( zip, position + 20, 4 ), ZipRead( zip, position + 24, 4 ), ZipRead( zip, position + 42, 4 ) } ); position += 46 + length + ZipRead( zip, position + 30, 2 ) + ZipRead( zip, position + 32, 2 );
         }
 
         return entries;
@@ -259,11 +257,10 @@ namespace awh::updates
         }
 
         const auto entries = ZipEntries( zip );
-        const auto entry = std::find_if( entries.begin(), entries.end(),
-                                         [&]( const ZipEntry& value )
-                                         {
-                                             return value.name == name;
-                                         } );
+        const auto entry = std::find_if( entries.begin(), entries.end(), [&]( const ZipEntry& value )
+        {
+            return value.name == name;
+        } );
 
         if ( entry == entries.end() || entry->size > limit || ZipRead( zip, entry->offset, 4 ) != 0x04034b50 )
         {
@@ -485,11 +482,11 @@ namespace awh::updates
                     throw std::runtime_error( "Map update exceeds its total size limit" );
                 }
 
-                ValidateMapPackageFile( stagedMap, *relative,
-                                        [&]()
-                                        {
-                                            return cancel->load();
-                                        } );
+                ValidateMapPackageFile( stagedMap, *relative, [&]()
+                {
+                    return cancel->load();
+                } );
+
                 files.emplace_back( stagedMap, plugin / "vis" / *relative );
             }
 
@@ -554,8 +551,7 @@ namespace awh::updates
                 throw;
             }
 
-            return { true, "Installed release " + release->version + " and " + std::to_string( mapNames.size() ) +
-                               " VIS maps, restart the server to activate it." };
+            return { true, "Installed release " + release->version + " and " + std::to_string( mapNames.size() ) + " VIS maps, restart the server to activate it." };
         }
         catch ( const fs::filesystem_error& )
         {

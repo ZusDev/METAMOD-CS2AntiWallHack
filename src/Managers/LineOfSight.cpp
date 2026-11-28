@@ -1,9 +1,10 @@
 #include "Plugin.h"
+#include <inetchannelinfo.h>
 
 void AntiWallHack::FillSamples( const Snapshot& target, float padding, std::array<Vector, 12>& points )
 {
     auto lo = target.mins - Vector( padding, padding, 0 );
-    auto hi = target.maxs + Vector( padding, padding, padding );
+    auto hi = target.maxs + Vector( padding, padding, std::min( padding, 8.f ) );
     points[0] = target.eye;
     points[1] = target.origin + ( lo + hi ) * .5f;
 
@@ -41,7 +42,22 @@ void AntiWallHack::PrepareViewerPrediction( Snapshot& viewer )
         return;
     }
 
-    const Vector wanted = CornerLead( viewer.velocity, viewer.angles.y, viewer.movementButtons, settings.CornerPredictionSeconds, settings.CornerMaxDistance );
+    viewer.predictionSeconds = settings.CornerPredictionSeconds;
+    float distanceLimit = settings.CornerMaxDistance;
+
+    if ( engineServer && viewer.human && viewer.predictionSeconds > 0 && distanceLimit > 0 )
+    {
+        const auto slot = static_cast<int>( &viewer - players.data() );
+        if ( const auto* channel = engineServer->GetPlayerNetInfo( CPlayerSlot( slot ) ) )
+        {
+            const float adjustment = CornerLatencyFraction( channel->GetEngineLatency() );
+            viewer.predictionSeconds = std::min( .2f, viewer.predictionSeconds + .1f * adjustment );
+            distanceLimit += 16.f * adjustment * std::min( 1.f, distanceLimit / 32.f );
+            distanceLimit = std::min( distanceLimit, std::max( settings.CornerMaxDistance, 48.f ) );
+        }
+    }
+
+    const Vector wanted = CornerLead( viewer.velocity, viewer.angles.y, viewer.movementButtons, viewer.predictionSeconds, distanceLimit );
     const float distance = wanted.Length();
 
     if ( distance > .01f && Finite( wanted ) && traceManager && traceFunction && traces < TraceBudget )

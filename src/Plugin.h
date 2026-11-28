@@ -54,6 +54,7 @@ class AntiWallHack final : public ISmmPlugin, public IMetamodListener
     using TraceFunction = bool ( * )( void*, Ray_t&, Vector&, Vector&, CTraceFilter*, CGameTrace* );
     using TraceHook = KHook::Function<bool, void*, Ray_t&, Vector&, Vector&, CTraceFilter*, CGameTrace*>;
     ISource2GameEntities* gameEntities = nullptr;
+    IVEngineServer2* engineServer = nullptr;
     ISource2Server* serverDll = nullptr;
     using FrameHook = KHook::Virtual<ISource2Server, void, bool, bool, bool>;
     std::unique_ptr<FrameHook> frameHook;
@@ -78,6 +79,25 @@ class AntiWallHack final : public ISmmPlugin, public IMetamodListener
     unsigned long long debugSequence = 0;
     std::atomic<bool> debugTraceSeen{ false };
     bool debugTransmitSeen = false, debugTransmitReady = false, debugFrameSeen = false;
+    struct JoinDiagnostics
+    {
+        struct Slot
+        {
+            uint32 controller = 0;
+            int signon = -1, connected = -1, team = 0;
+            bool bot = false, channel = false;
+            uint64_t fullUpdates = 0, normalUpdates = 0, withheld = 0;
+        };
+
+        std::array<Slot, 64> slots{};
+        std::chrono::steady_clock::time_point nextPoll{}, nextReport{};
+        uint64_t callbacks = 0, invalidBatches = 0, invalidSlots = 0, invalidMasks = 0, nullInfos = 0, budgetTicks = 0;
+        int maxRecipients = 0, maxRays = 0, budgetTick = -1;
+        double totalMilliseconds = 0, maxMilliseconds = 0;
+        const char* lastStage = "waiting";
+    };
+
+    JoinDiagnostics joinDiagnostics;
     std::shared_ptr<std::atomic<bool>> visCancel;
     std::future<VisibilityMap> visPending;
 
@@ -130,6 +150,8 @@ class AntiWallHack final : public ISmmPlugin, public IMetamodListener
     bool targetIdsChanged = false, filterSameTeam = false;
 
     void DebugStage( const char* stage ) noexcept;
+    void DebugTransmit( CCheckTransmitInfo** infos, int count, const char* stage, std::chrono::steady_clock::time_point started ) noexcept;
+    void DebugConnections() noexcept;
     void NotifyMissingVisibility();
     void PollUpdates();
     KHook::Return<void> OnFrame( ISource2Server*, bool, bool, bool );

@@ -42,6 +42,22 @@ namespace awh
         return addon.empty() ? map : "workshop/" + addon + "/" + map;
     }
 
+    inline std::string RuntimeMapIdentity( const std::string& current, const std::string& map, const std::string& addon )
+    {
+        if ( MapToken( map ) && !current.empty() && current == MapIdentity( current ) )
+        {
+            const auto split = current.find_last_of( '/' );
+            const auto name = split == std::string::npos ? current : current.substr( split + 1 );
+
+            if ( name == map )
+            {
+                return current;
+            }
+        }
+
+        return MapIdentity( map, addon );
+    }
+
     inline bool ArchiveChunk( const std::filesystem::path& path )
     {
         auto name = path.stem().string();

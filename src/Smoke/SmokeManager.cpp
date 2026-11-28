@@ -193,8 +193,7 @@ void AntiWallHack::CaptureSmoke()
                 if ( now >= smokeNextWarning )
                 {
                     smokeNextWarning = now + std::chrono::seconds( 30 );
-                    META_CONPRINTF( "[AntiWallHack] Smoke snapshot unavailable, revealing this tick and retrying. Wall "
-                                    "filtering continues.\n" );
+                    META_CONPRINTF( "[AntiWallHack] Smoke snapshot unavailable, revealing this tick and retrying. Wall filtering continues.\n" );
                 }
 
                 return;
@@ -231,7 +230,7 @@ bool AntiWallHack::IsSmokeHidden( const Snapshot& viewer, const Snapshot& target
         return false;
     }
 
-    return smoke::SamplesBlocked( smokeVolumes, count, first, settings.CornerPrediction ? settings.CornerPredictionSeconds : 0, smokeCellBudget, [&]( int index )
+    return smoke::SamplesBlocked( smokeVolumes, count, first, viewer.predictionSeconds, smokeCellBudget, [&]( int index )
     {
         bool predicted = index >= 12;
 
