@@ -97,23 +97,16 @@ The included config.jsonc contains:
 
 Enabled                      1       // Enable visibility filtering.
 Debug                        0       // Temporary startup/map diagnostic breadcrumbs.
+FilterTeammates              0       // Apply visibility filtering to teammates in team modes.
 SmokeOcclusion               1       // Enable smoke checks.
+AutoUpdate                   1       // Install verified GitHub releases, activated on server restart.
 VisibleGraceTicks            20      // Visibility hold.
 BoundsPadding                28      // Wall sample padding.
 CornerPrediction             1       // Bounded, wall-clipped viewer input/velocity prediction.
 CornerPredictionSeconds      0.2     // Viewer horizon, 0..0.2 seconds.
-CornerMaxDistance            64      // Maximum viewer lead, 0..64 units.
-```
+CornerMaxDistance            48      // Maximum viewer lead, 0..64 units.
 
-| Setting | Value | What it does |
-| :--- | :---: | :--- |
-| `Enabled` | `1` | Turns visibility filtering on or off. |
-| `SmokeOcclusion` | 	`1` | Smoke filtering. |
-| `VisibleGraceTicks` | `20` | How long an enemy stays available after a clear check. |
-| `BoundsPadding` | `28` | Helping reveal corner peeks earlier. Measured in game units. |
-| `CornerPrediction` | `1` | Bounded, wall-clipped viewer input/velocity prediction. |
-| `CornerPredictionSeconds` | `0.2` | Viewer horizon, 0..0.2 seconds. |
-| `CornerMaxDistance` | `64` | Maximum viewer lead, 0..64 units. |
+```
 
 ## Build
 ```
