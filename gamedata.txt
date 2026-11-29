@@ -5,13 +5,7 @@ TraceShape             "55 48 8D 05 ? ? ? ? 48 89 E5 41 57 49 89 F7 41 56 48 8D 
 GameEventManager       "48 8D 05 ? ? ? ? 49 89 F4 31 C9"
 FireEvent              8
 
-// Exact size and CRC32 pairs. Previous verified binaries remain supported.
-ServerBinary           41724600 775764504
-ServerBinary           41726328 131044578
-ServerBinary           41726328 705576273
-ServerBinary           41804088 2260596490
-ServerBinary           41807640 4226228886
-ServerBinary           41619480 1129058573
+// Exact size and CRC32 of the latest verified server binary.
 ServerBinary           41630264 594453152
 
 // CSmokeGrenadeProjectile and its embedded voxel storage.
