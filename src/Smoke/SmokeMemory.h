@@ -48,12 +48,7 @@ namespace awh::smoke
 
             auto size = file.tellg();
 
-            if ( size < 0 || std::none_of(
-                                 fingerprints.begin(), fingerprints.end(),
-                                 [&]( const auto& fingerprint )
-                                 {
-                                     return fingerprint.size == static_cast<uint64_t>( size );
-                                 } ) )
+            if ( size < 0 || std::none_of(fingerprints.begin(), fingerprints.end(), [&]( const auto& fingerprint ) { return fingerprint.size == static_cast<uint64_t>( size ); } ) )
             {
                 reason = "unsupported server binary size: " + std::to_string( static_cast<long long>( size ) );
                 return false;

@@ -299,19 +299,11 @@ void AntiWallHack::EvaluateViewer( int slot, int tick )
             continue;
         }
 
-        pairVisibility.Evaluate( slot, targetSlot, tick, settings.VisibleGraceTicks, deadlines[slot][targetSlot], deadlines[targetSlot][slot],
-                                 [&]( int from, int to )
-                                 {
-                                     return players[to].complete ? CheckVisibility( from, to ) : DirectVisibility::Unknown;
-                                 } );
+        pairVisibility.Evaluate( slot, targetSlot, tick, settings.VisibleGraceTicks, deadlines[slot][targetSlot], deadlines[targetSlot][slot], [&]( int from, int to ) { return players[to].complete ? CheckVisibility( from, to ) : DirectVisibility::Unknown; } );
 
         if ( players[targetSlot].bot )
         {
-            pairVisibility.EvaluateBot( slot, targetSlot, tick, settings.VisibleGraceTicks, deadlines[slot][targetSlot], deadlines[targetSlot][slot],
-                                        [&]( int from, int to )
-                                        {
-                                            return players[to].complete ? CheckVisibility( from, to ) : DirectVisibility::Unknown;
-                                        } );
+            pairVisibility.EvaluateBot( slot, targetSlot, tick, settings.VisibleGraceTicks, deadlines[slot][targetSlot], deadlines[targetSlot][slot], [&]( int from, int to ) { return players[to].complete ? CheckVisibility( from, to ) : DirectVisibility::Unknown; } );
         }
     }
 }

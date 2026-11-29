@@ -17,6 +17,7 @@ bool AntiWallHack::Load( PluginId id, ISmmAPI* ismm, char* error, size_t maxlen,
     GET_V_IFACE_CURRENT( GetEngineFactory, network, INetworkServerService, NETWORKSERVERSERVICE_INTERFACE_VERSION );
     GET_V_IFACE_CURRENT( GetEngineFactory, resources, IGameResourceService, GAMERESOURCESERVICESERVER_INTERFACE_VERSION );
     GET_V_IFACE_CURRENT( GetEngineFactory, g_pCVar, ICvar, CVAR_INTERFACE_VERSION );
+    engineServer = static_cast<IVEngineServer2*>( ismm->GetEngineFactory()( INTERFACEVERSION_VENGINESERVER, nullptr ) );
     ISchemaSystem* schema = static_cast<ISchemaSystem*>( ismm->GetEngineFactory()( SCHEMASYSTEM_INTERFACE_VERSION, nullptr ) );
 
     if ( !schema )
@@ -113,6 +114,15 @@ bool AntiWallHack::Load( PluginId id, ISmmAPI* ismm, char* error, size_t maxlen,
         ConfigureConvar();
         SetupSmoke( moduleAnchor, scope, platform );
         DebugStage( "Load: completed" );
+        META_CONPRINTF( "%s", u8R"awh(
+ ░░░░░╲   ░░╲     ░░╲   ░░╲   ░░╲
+░░╱━━░░╲  ░░│     ░░│   ░░│   ░░│
+░░░░░░░│  ░░│ ░░╲ ░░│   ░░░░░░░░│
+░░╱━━░░│  ░░│░░░░╲░░│   ░░╱━━━░░│
+░░│  ░░│  ╲░░░░╱░░░░╱   ░░│   ░░│
+╲━╱  ╲━╱   ╲━━╱ ╲━━╱    ╲━╱   ╲━╱
+
+)awh" );
         return true;
     }
     catch ( const std::exception& ex )
@@ -212,7 +222,7 @@ const char* AntiWallHack::GetLicense()
 
 const char* AntiWallHack::GetVersion()
 {
-    return "1.0.10";
+    return "1.0.13";
 }
 
 const char* AntiWallHack::GetDate()

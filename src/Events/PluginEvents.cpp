@@ -7,6 +7,7 @@ KHook::Return<void> AntiWallHack::OnFrame( ISource2Server*, bool, bool, bool )
         UpdateVisibility();
     }
 
+    DebugConnections();
     PollUpdates();
     NotifyMissingVisibility();
     return { KHook::Action::Ignore };
@@ -15,6 +16,7 @@ KHook::Return<void> AntiWallHack::OnFrame( ISource2Server*, bool, bool, bool )
 void AntiWallHack::OnLevelInit( const char* map, const char*, const char*, const char*, bool, bool )
 {
     DebugStage( "OnLevelInit: entered" );
+    joinDiagnostics = {};
     debugTraceSeen.store( false );
     debugTransmitSeen = debugTransmitReady = debugFrameSeen = false;
     LoadVisibility( map, false );

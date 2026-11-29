@@ -71,15 +71,13 @@ namespace awh
         bool Enabled = true, SmokeOcclusion = true, Debug = false, AutoUpdate = true;
         bool FilterTeammates = false;
         int VisibleGraceTicks = 20;
-        float BoundsPadding = 32;
+        float BoundsPadding = 28;
         bool CornerPrediction = true;
-        float CornerPredictionSeconds = .1f, CornerMaxDistance = 32;
+        float CornerPredictionSeconds = .2f, CornerMaxDistance = 48;
 
         bool Valid() const
         {
-            return VisibleGraceTicks >= 0 && VisibleGraceTicks <= 640 && std::isfinite( BoundsPadding ) && BoundsPadding >= 0 && BoundsPadding <= 256 &&
-                   std::isfinite( CornerPredictionSeconds ) && CornerPredictionSeconds >= 0 && CornerPredictionSeconds <= .2f && std::isfinite( CornerMaxDistance ) &&
-                   CornerMaxDistance >= 0 && CornerMaxDistance <= 64;
+            return VisibleGraceTicks >= 0 && VisibleGraceTicks <= 640 && std::isfinite( BoundsPadding ) && BoundsPadding >= 0 && BoundsPadding <= 256 && std::isfinite( CornerPredictionSeconds ) && CornerPredictionSeconds >= 0 && CornerPredictionSeconds <= .2f && std::isfinite( CornerMaxDistance ) && CornerMaxDistance >= 0 && CornerMaxDistance <= 64;
         }
     };
 }

@@ -20,6 +20,7 @@ namespace awh
         int visCell = -1;
         uint64_t movementButtons = 0;
         Vector eyeLead{ 0, 0, 0 };
+        float predictionSeconds = 0;
         bool eyeLeadReady = false;
         int visPeekCell = -1;
         int health = 0, life = -1;

@@ -12,14 +12,14 @@ for name, url, branch, revision, recursive in [
         "metamod-source",
         "https://github.com/alliedmodders/metamod-source.git",
         "master",
-        "170058a2f0dbd58106b7c76bfe88a94672295356",
+        "c5cad5a2f8f132fe6fd4fb49ae9b7df7254db7c3",
         True,
     ),
     (
         "hl2sdk-cs2",
         "https://github.com/alliedmodders/s2sdk.git",
         "cs2",
-        "d4a8b46676ded25b9d956287ec40ef3c9e12c14c",
+        "64de8f6101e0697d935ff607b2da4e7dd3bc94c7",
         False,
     ),
 ]:

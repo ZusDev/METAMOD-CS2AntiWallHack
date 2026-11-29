@@ -193,8 +193,7 @@ void AntiWallHack::CaptureSmoke()
                 if ( now >= smokeNextWarning )
                 {
                     smokeNextWarning = now + std::chrono::seconds( 30 );
-                    META_CONPRINTF( "[AntiWallHack] Smoke snapshot unavailable, revealing this tick and retrying. Wall "
-                                    "filtering continues.\n" );
+                    META_CONPRINTF( "[AntiWallHack] Smoke snapshot unavailable, revealing this tick and retrying. Wall filtering continues.\n" );
                 }
 
                 return;
@@ -231,14 +230,13 @@ bool AntiWallHack::IsSmokeHidden( const Snapshot& viewer, const Snapshot& target
         return false;
     }
 
-    return smoke::SamplesBlocked( smokeVolumes, count, first, settings.CornerPrediction ? settings.CornerPredictionSeconds : 0, smokeCellBudget,
-                                  [&]( int index )
-                                  {
-                                      bool predicted = index >= 12;
+    return smoke::SamplesBlocked( smokeVolumes, count, first, viewer.predictionSeconds, smokeCellBudget, [&]( int index )
+    {
+        bool predicted = index >= 12;
 
-                                      Vector start = viewer.eye + ( predicted ? eyeLead : Vector( 0, 0, 0 ) );
-                                      Vector end = target.smokeSamples[index % 12];
+        Vector start = viewer.eye + ( predicted ? eyeLead : Vector( 0, 0, 0 ) );
+        Vector end = target.smokeSamples[index % 12];
 
-                                      return std::make_pair( smoke::Point{ start.x, start.y, start.z }, smoke::Point{ end.x, end.y, end.z } );
-                                  } );
+        return std::make_pair( smoke::Point{ start.x, start.y, start.z }, smoke::Point{ end.x, end.y, end.z } );
+    } );
 }

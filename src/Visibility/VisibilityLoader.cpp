@@ -95,6 +95,7 @@ void AntiWallHack::UpdateVisibility()
 
     if ( visMapName.empty() || visMapName != MapIdentity( visMapName ) )
     {
+        visStatus = "waiting for a valid map identity";
         return;
     }
 

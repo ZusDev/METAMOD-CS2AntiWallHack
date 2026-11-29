@@ -5,6 +5,11 @@
 
 namespace awh
 {
+    inline float CornerLatencyFraction( float rtt )
+    {
+        return std::isfinite( rtt ) ? std::clamp( rtt / .2f, 0.f, 1.f ) : 0.f;
+    }
+
     template <class Point> Point CornerLead( Point velocity, float yaw, uint64_t buttons, float seconds, float maximum )
     {
         if ( seconds <= 0 || maximum <= 0 )

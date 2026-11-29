@@ -39,6 +39,14 @@ void AntiWallHack::LoadSettings()
 
 void AntiWallHack::ConfigureConvar()
 {
+    ConVarRefAbstract targetIds( "mp_playerid" );
+
+    if ( settings.Enabled && targetIds.IsValidRef() && targetIds.GetInt() == 0 )
+    {
+        targetIds.SetInt( 1 );
+        targetIdsChanged = targetIds.GetInt() == 1;
+    }
+
     ConVarRefAbstract cvar( "sv_enable_donttransmit" );
 
     if ( !cvar.IsValidRef() )
@@ -53,4 +61,25 @@ void AntiWallHack::ConfigureConvar()
     }
 
     cvar.SetBool( false );
+}
+
+void AntiWallHack::RestoreConvars()
+{
+    ConVarRefAbstract cvar( "sv_enable_donttransmit" );
+
+    if ( convarChanged && cvar.IsValidRef() && !cvar.GetBool() )
+    {
+        cvar.SetString( previousConvar.c_str() );
+    }
+
+
+    ConVarRefAbstract targetIds( "mp_playerid" );
+
+    if ( targetIdsChanged && targetIds.IsValidRef() && targetIds.GetInt() == 1 )
+    {
+        targetIds.SetInt( 0 );
+    }
+
+    convarChanged = false;
+    targetIdsChanged = false;
 }

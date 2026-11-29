@@ -270,12 +270,11 @@ namespace awh::smoke
             }
 
             previousTime = now;
-            events.erase( std::remove_if( events.begin(), events.end(),
-                                          [&]( const Explosion& e )
-                                          {
-                                              return now < e.time || now - e.time > 3;
-                                          } ),
-                          events.end() );
+            events.erase( std::remove_if( events.begin(), events.end(), [&]( const Explosion& e )
+            {
+                return now < e.time || now - e.time > 3;
+            } ),
+            events.end() );
             return now >= disabledUntil;
         }
 
@@ -310,8 +309,7 @@ namespace awh::smoke
         }
 
         std::array<uint8_t, 512> before{}, after{};
-        const size_t headerBytes =
-            std::max( { layout.storage + sizeof( uintptr_t ), layout.frame + sizeof( int ), layout.center + sizeof( Point ), layout.startTime + sizeof( float ) } );
+        const size_t headerBytes = std::max( { layout.storage + sizeof( uintptr_t ), layout.frame + sizeof( int ), layout.center + sizeof( Point ), layout.startTime + sizeof( float ) } );
 
         for ( int attempt = 0; attempt < 2; ++attempt )
         {
